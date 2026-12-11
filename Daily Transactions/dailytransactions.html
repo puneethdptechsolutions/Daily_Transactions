@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Transactions — Finance Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/transactions-style.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <!-- Left Forest-Charcoal Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">DT</div>
+        <div>
+          <strong class="brand-name">Daily Transactions</strong>
+          <small class="brand-sub">Personal life dashboard</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Workspace modules">
+        <button type="button" class="nav-card active" data-module="finance">
+          <div>
+            <strong>Finance</strong>
+            <span>Budgets, transactions, goals</span>
+          </div>
+          <span class="pill-gold">Open</span>
+        </button>
+
+        <button type="button" class="nav-card" data-module="health">
+          <div>
+            <strong>Health</strong>
+            <span>Wellness tracking later</span>
+          </div>
+          <span class="pill-dark">Coming Soon</span>
+        </button>
+
+        <button type="button" class="nav-card" data-module="routines">
+          <div>
+            <strong>Routines</strong>
+            <span>Habits and rituals later</span>
+          </div>
+          <span class="pill-dark">Coming Soon</span>
+        </button>
+
+        <button type="button" class="nav-card" data-module="tasks">
+          <div>
+            <strong>Tasks</strong>
+            <span>Plans and to-dos later</span>
+          </div>
+          <span class="pill-dark">Coming Soon</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-user">
+        <span class="user-label">SIGNED IN AS</span>
+        <strong id="sidebarUserName">Loading user...</strong>
+        <small id="sidebarUserEmail"></small>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-canvas">
+      <!-- Top Header -->
+      <header class="dash-header">
+        <div>
+          <span class="kicker">FINANCE</span>
+          <h1>Finance dashboard</h1>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="logoutBtn" class="btn-outline">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <!-- Tabs & Month Selector Row -->
+      <section class="controls-bar">
+        <div class="tab-group" role="tablist">
+          <button type="button" class="tab-btn" data-tab="budgetOverviewTab">
+            Budget Overview
+          </button>
+          <button type="button" class="tab-btn active" data-tab="dailyTransactionsTab">
+            Daily Transactions
+          </button>
+        </div>
+
+        <div class="month-picker-wrap">
+          <label for="showingMonth">Showing month</label>
+          <input type="month" id="showingMonth" name="showingMonth" />
+        </div>
+      </section>
+
+      <!-- Tab: Budget Overview -->
+      <section id="budgetOverviewTab" class="workspace-card hidden">
+        <div class="card-head">
+          <div>
+            <h2>Budget Overview</h2>
+            <p>Track monthly income, daily spending, and net savings for the selected month.</p>
+          </div>
+          <div id="overviewMonthLabel" class="monthly-total"></div>
+        </div>
+
+        <!-- Alert -->
+        <div id="budgetAlert" class="alert hidden" role="alert"></div>
+
+        <!-- Top Summary: Donut Chart + Income - Spending = Savings -->
+        <div class="overview-top-grid">
+          <div class="donut-panel">
+            <svg
+              id="cashflowDonut"
+              class="donut-svg"
+              viewBox="0 0 140 140"
+              width="136"
+              height="136"
+              role="img"
+              aria-label="Income versus expenses donut chart"
+            >
+              <circle
+                cx="70"
+                cy="70"
+                r="52"
+                fill="none"
+                stroke="#e2e8f0"
+                stroke-width="18"
+              />
+              <circle
+                id="donutIncomeArc"
+                cx="70"
+                cy="70"
+                r="52"
+                fill="none"
+                stroke="#d4c37a"
+                stroke-width="18"
+                stroke-dasharray="0 326.73"
+                transform="rotate(-90 70 70)"
+              />
+              <circle
+                id="donutExpenseArc"
+                cx="70"
+                cy="70"
+                r="52"
+                fill="none"
+                stroke="#067568"
+                stroke-width="18"
+                stroke-dasharray="0 326.73"
+                transform="rotate(-90 70 70)"
+              />
+            </svg>
+
+            <div class="donut-legend">
+              <div class="legend-item">
+                <span class="legend-dot dot-income"></span>
+                <span>Income <strong id="legendIncomeVal">₹0.00</strong></span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot dot-expense"></span>
+                <span>Expenses <strong id="legendExpenseVal">₹0.00</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-breakdown">
+            <div class="summary-row">
+              <span>Monthly income</span>
+              <strong id="summaryIncomeVal" class="val-income">₹0.00</strong>
+            </div>
+            <div class="summary-row">
+              <span>Monthly spending</span>
+              <strong id="summarySpendingVal" class="val-spending">₹0.00</strong>
+            </div>
+            <div class="summary-row summary-row-total">
+              <span>Savings</span>
+              <strong id="summarySavingsVal" class="val-savings-pos">₹0.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 2-Column Grid: Monthly Income (Left) & Default EMIs (Right) -->
+        <div class="overview-bottom-grid">
+          <!-- Monthly Income Card -->
+          <div class="income-card">
+            <div class="income-card-head">
+              <div>
+                <h3>Monthly income</h3>
+                <p>Add income received in the selected month (salary, freelance, etc.).</p>
+              </div>
+              <span class="income-badge">Monthly</span>
+            </div>
+
+            <form id="incomeForm" class="income-form" novalidate>
+              <div class="form-group">
+                <label for="incomeSource">Income source</label>
+                <input
+                  type="text"
+                  id="incomeSource"
+                  name="incomeSource"
+                  placeholder="Salary, freelance..."
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="incomeDate">Received date</label>
+                <input
+                  type="date"
+                  id="incomeDate"
+                  name="incomeDate"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="incomeAmount">Monthly amount</label>
+                <input
+                  type="number"
+                  id="incomeAmount"
+                  name="incomeAmount"
+                  placeholder="0.00"
+                  step="0.01"
+                  min="0.01"
+                  required
+                />
+              </div>
+
+              <div class="income-form-actions">
+                <button type="submit" id="saveIncomeBtn" class="btn-teal income-submit-btn">
+                  Add income
+                </button>
+                <button type="button" id="cancelIncomeEditBtn" class="btn-outline hidden">
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+
+            <div class="income-list-wrap">
+              <div id="incomeList" class="income-list">
+                <p class="income-empty">No income sources added for this month yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Default EMIs Card -->
+          <div class="emi-card">
+            <div class="income-card-head">
+              <div>
+                <h3>Default EMIs</h3>
+              </div>
+              <span id="emiMonthlyTotalBadge" class="emi-total-rate">₹0.00 / month</span>
+            </div>
+
+            <form id="emiForm" class="emi-form" novalidate>
+              <div class="form-group">
+                <label for="emiName">Lender or name</label>
+                <input
+                  type="text"
+                  id="emiName"
+                  name="emiName"
+                  placeholder="Mortgage, car loan..."
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="emiLoanAmount">Original loan amount</label>
+                <input
+                  type="number"
+                  id="emiLoanAmount"
+                  name="emiLoanAmount"
+                  placeholder="0.00"
+                  step="0.01"
+                  min="0"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="emiInterestRate">Annual interest rate (%)</label>
+                <input
+                  type="number"
+                  id="emiInterestRate"
+                  name="emiInterestRate"
+                  placeholder="0.00"
+                  step="0.01"
+                  min="0"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="emiStartDate">Loan start date</label>
+                <input
+                  type="date"
+                  id="emiStartDate"
+                  name="emiStartDate"
+                  required
+                />
+              </div>
+
+              <p class="emi-schedule-note">
+                The first monthly installment is scheduled one month after the loan start date.
+              </p>
+
+              <div class="form-group">
+                <label for="emiTenure">Tenure (months)</label>
+                <input
+                  type="number"
+                  id="emiTenure"
+                  name="emiTenure"
+                  placeholder="e.g. 240"
+                  step="1"
+                  min="1"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="emiMonthlyAmount">Monthly EMI amount</label>
+                <input
+                  type="number"
+                  id="emiMonthlyAmount"
+                  name="emiMonthlyAmount"
+                  placeholder="0.00"
+                  step="0.01"
+                  min="0.01"
+                  required
+                />
+              </div>
+
+              <fieldset class="split-fieldset">
+                <legend>Monthly contribution split</legend>
+                <p class="split-hint">Set each person's share. Shares must total 100%.</p>
+
+                <div id="contributorsList" class="contributors-list"></div>
+
+                <button type="button" id="addContributorBtn" class="btn-add-contributor">
+                  Add contributor
+                </button>
+              </fieldset>
+
+              <div class="income-form-actions">
+                <button type="submit" id="saveEmiBtn" class="btn-teal emi-submit-btn">
+                  Add EMI
+                </button>
+                <button type="button" id="cancelEmiEditBtn" class="btn-outline hidden">
+                  Cancel edit
+                </button>
+              </div>
+            </form>
+
+            <div class="income-list-wrap">
+              <div id="emiList" class="income-list">
+                <p class="income-empty">No EMIs saved yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Placeholder Module View (Health / Routines / Tasks) -->
+      <section id="comingSoonModuleView" class="workspace-card hidden">
+        <div class="card-head">
+          <div>
+            <h2 id="comingSoonTitle">Module</h2>
+            <p id="comingSoonDesc">This module is planned for a future update.</p>
+          </div>
+          <button type="button" id="returnFinanceBtn" class="btn-outline">
+            Back to Finance
+          </button>
+        </div>
+      </section>
+
+      <!-- Active Tab: Daily Transactions -->
+      <section id="dailyTransactionsTab" class="workspace-card">
+        <div class="card-head">
+          <div>
+            <h2>Daily transactions</h2>
+            <p>Enter and review every transaction for the selected month.</p>
+          </div>
+          <div id="monthlyTotalText" class="monthly-total">₹0.00 expenses</div>
+        </div>
+
+        <!-- Status Alert -->
+        <div id="txAlert" class="alert hidden" role="alert"></div>
+
+        <!-- 7-Field Transaction Entry / Edit Form -->
+        <form id="transactionForm" class="tx-form-box" novalidate>
+          <div class="form-row-top">
+            <div class="form-group">
+              <label for="txDate">Date</label>
+              <input type="date" id="txDate" name="txDate" required />
+            </div>
+
+            <div class="form-group">
+              <label for="txDescription">Description</label>
+              <input
+                type="text"
+                id="txDescription"
+                name="txDescription"
+                placeholder="What was it?"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="txCost">Cost</label>
+              <input
+                type="number"
+                id="txCost"
+                name="txCost"
+                placeholder="0.00"
+                step="0.01"
+                min="0.01"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="txCategory">Category</label>
+              <select id="txCategory" name="txCategory" required>
+                <option value="Housing" selected>Housing</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Transport">Transport</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Dining">Dining</option>
+                <option value="Entertainment">Entertainment</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-bottom">
+            <div class="form-group">
+              <label for="txMode">Mode</label>
+              <select id="txMode" name="txMode" required>
+                <option value="Cash" selected>Cash</option>
+                <option value="Debit card">Debit card</option>
+                <option value="Credit card">Credit card</option>
+                <option value="Bank transfer">Bank transfer</option>
+                <option value="Direct debit">Direct debit</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="txAccount">Account</label>
+              <input
+                type="text"
+                id="txAccount"
+                name="txAccount"
+                placeholder="Cash, current account..."
+                required
+              />
+            </div>
+
+            <div class="form-group remarks-group">
+              <label for="txRemarks">Remarks</label>
+              <input
+                type="text"
+                id="txRemarks"
+                name="txRemarks"
+                placeholder="Optional note"
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="saveTxBtn" class="btn-teal">
+              Add transaction
+            </button>
+            <button type="button" id="cancelEditBtn" class="btn-outline hidden">
+              Cancel edit
+            </button>
+          </div>
+        </form>
+
+        <!-- Transactions Ledger Table -->
+        <div class="table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>DATE</th>
+                <th>DESCRIPTION</th>
+                <th>COST</th>
+                <th>CATEGORY</th>
+                <th>MODE</th>
+                <th>ACCOUNT</th>
+                <th>REMARKS</th>
+                <th class="actions-col">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody">
+              <tr class="empty-row">
+                <td colspan="8">Loading transactions...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/transactions.js"></script>
+</body>
+</html>
